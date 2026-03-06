@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>SSE-RedisPubSub Client</title>
+		<style>
+.my-bordered-div {
+	border: 2px solid blue; /* Sets a 2px solid red border */
+	background-color: white; /* Sets a light blue background color */
+	padding: 20px; /* Adds some padding inside the div */
+	margin-left: 300px; /* Adds some margin around the div */
+	width:300px;
+	height:300px;
+	font-size: 20px;
+}
+.animated-div {
+	animation: colorChange 2s infinite alternate; /* Apply the animation */
+}
+
+		    @keyframes colorChange {
+			    0% {
+				    background-color: yellow; /* Start with blue */
+			    }
+			    50% {
+				    background-color: lightyellow; /* Change to yellow in the middle */
+			    }
+			    100% {
+				    background-color: lightyellow; /* End with blue (or any other color) */
+			    }
+		    }
+		</style>
+	</head>
+	<body>
+		<h1>Wheel Of Fortune : Server-Sent Events + Redis Pub Sub Demo</h1>
+		<div id='gameContainer' class="my-bordered-div">
+		<img src="/images/wof.png" width="300" height="300" />
+		</div>
+		<ul id="event-list"></ul>
+		<script>
+
+			const eventSource = new EventSource('/events'); // Connect to your SSE endpoint
+
+			eventSource.onmessage = (event) => {
+				const jsonObject = JSON.parse(event.data);
+				//const newElement = document.createElement('li');
+				//newElement.textContent = event.data + ".\t\tNow fetching......  getData.js?id=" + jsonObject.id + "&type="+jsonObject.type;
+				//document.getElementById('event-list').appendChild(newElement);
+
+
+				let num = parseInt(jsonObject.type); 
+				switch (num) {
+					case 10:
+						srcName = "/images/wof-starting-soon.png";
+						break;
+
+					case 20:
+						srcName = "/images/wof-question.png";
+						break;
+
+					case 30:
+						srcName = "/images/wof-wait-for-result.png";
+						break;
+
+					case 40:
+						srcName = "/images/wof-answer.png";
+						break;
+
+					case 50:
+						srcName = "/images/wof-won.png";
+						break;
+
+					case 60:
+						srcName = "/images/wof-lost.png";
+						break;
+
+					case 70:
+						srcName = "/images/wof-ad-break.png";
+						break;
+
+					default:
+						srcName = "/images/wof.png";
+				}
+
+
+				// document.getElementById('gameContainer').innerHTML = jsonObject.type;
+
+				// get container
+				const container = document.getElementById("gameContainer");
+
+				let img1 = container.querySelector("img");
+
+				if (img1) {
+					container.removeChild(img1);
+				}
+
+				// create image element
+				let img = document.createElement("img");
+				img.width = 300;
+				img.height = 300;
+
+				// set image source
+				img.src = srcName;
+
+				// add image to container
+				container.appendChild(img);
+
+
+				const myDiv = document.getElementById('gameContainer');
+				myDiv.classList.add('animated-div');
+				setTimeout(function() {
+					myDiv.classList.remove('animated-div');
+				}, 3000);
+			};
+
+			eventSource.onerror = (error) => {
+				console.error('EventSource failed:', error);
+				eventSource.close(); // Close the connection on error
+			};
+
+		</script>
+	</body>
+</html>

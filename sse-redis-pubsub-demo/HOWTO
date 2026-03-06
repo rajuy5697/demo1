@@ -1,0 +1,15 @@
+Run node server 
+node server.js
+
+Open browser with 
+http://localhost:3000/
+
+publish type from command line 
+sh publisher.sh 20
+
+
+-------------------OR-------------
+
+From command line
+node publisher.js 60
+
